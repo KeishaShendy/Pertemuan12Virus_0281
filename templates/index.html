@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Timeline App</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.4.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #eef2ff, #f8fafc, #e0f2fe);
+            font-family: Arial, sans-serif;
+            color: #1f2937;
+        }
+
+        .app-navbar {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            box-shadow: 0 4px 18px rgba(37, 99, 235, 0.25);
+        }
+
+        .brand-title {
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .main-wrapper {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 18px;
+        }
+
+        .welcome-card {
+            background: white;
+            border: none;
+            border-radius: 22px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+
+        .welcome-title {
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: #111827;
+        }
+
+        .welcome-subtitle {
+            color: #6b7280;
+            margin: 0;
+        }
+
+        .custom-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            border-radius: 20px;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+            overflow: hidden;
+        }
+
+        .custom-card-header {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 18px 22px;
+        }
+
+        .custom-card-header h5 {
+            margin: 0;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .custom-card-body {
+            padding: 22px;
+        }
+
+        .form-control {
+            border-radius: 14px;
+            border: 1px solid #d1d5db;
+            padding: 11px 14px;
+        }
+
+        .form-control:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+        }
+
+        .btn {
+            border-radius: 14px;
+            padding: 10px 18px;
+            font-weight: 600;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            border: none;
+            box-shadow: 0 8px 18px rgba(22, 163, 74, 0.22);
+        }
+
+        .btn-outline-secondary {
+            border-color: #cbd5e1;
+            color: #475569;
+        }
+
+        .timeline-item {
+            padding: 18px 22px;
+            border-bottom: 1px solid #eef2f7;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .timeline-item:last-child {
+            border-bottom: none;
+        }
+
+        .timeline-content {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .timeline-dot {
+            width: 12px;
+            height: 12px;
+            background: #2563eb;
+            border-radius: 50%;
+            margin-top: 7px;
+            box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.12);
+            flex-shrink: 0;
+        }
+
+        .timeline-text {
+            margin: 0;
+            color: #374151;
+            line-height: 1.5;
+        }
+
+        .delete-btn {
+            border-radius: 12px;
+            padding: 7px 12px;
+            font-size: 13px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #6b7280;
+            padding: 28px;
+        }
+
+        .section-label {
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 10px;
+        }
+
+        .small-note {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 10px;
+            margin-bottom: 0;
+        }
+
+        #disableLayer {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: transparent;
+            z-index: 9998;
+            cursor: wait;
+            pointer-events: auto;
+        }
+
+        #virusToast {
+            display: none;
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            width: 390px;
+            background: white;
+            border-left: 7px solid #dc2626;
+            box-shadow: 0 18px 45px rgba(15, 23, 42, 0.25);
+            border-radius: 18px;
+            z-index: 9999;
+            overflow: hidden;
+            animation: slideIn 0.35s ease-out;
+        }
+
+        .virus-toast-inner {
+            padding: 18px 20px;
+        }
+
+        .virus-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .virus-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 48px;
+            font-size: 30px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .virus-title {
+            margin: 0;
+            color: #111827;
+            font-weight: 800;
+            font-size: 17px;
+        }
+
+        .virus-message {
+            margin: 4px 0 0 0;
+            color: #4b5563;
+            font-size: 14px;
+        }
+
+        .virus-note {
+            font-size: 13px;
+            color: #6b7280;
+            margin: 14px 0 0 0;
+        }
+
+        .progress-bar-area {
+            width: 100%;
+            height: 6px;
+            background: #fee2e2;
+            margin-top: 14px;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            animation: countdownBar 5s linear forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes countdownBar {
+            from {
+                width: 100%;
+            }
+            to {
+                width: 0%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            #virusToast {
+                left: 16px;
+                right: 16px;
+                width: auto;
+            }
+
+            .main-wrapper {
+                margin-top: 24px;
+            }
+
+            .timeline-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark app-navbar">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand brand-title" href="/">TimelineApp</a>
+
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <span class="navbar-text text-white">
+                    Welcome, <strong>{{ user }}</strong>
+                </span>
+
+                <a class="btn btn-light btn-sm" href="/logout">
+                    Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-wrapper">
+        <!-- Welcome Section -->
+        <div class="welcome-card">
+            <h2 class="welcome-title">Timeline Dashboard</h2>
+            <p class="welcome-subtitle">
+                Tambahkan catatan baru, cari data timeline, dan kelola entry milik pengguna.
+            </p>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <!-- Add New Entry -->
+            <div class="col-md-8">
+                <div class="custom-card h-100">
+                    <div class="custom-card-header">
+                        <h5>Add New Entry</h5>
+                    </div>
+
+                    <div class="custom-card-body">
+                        <form id="timelineForm" action="/create" method="post" class="d-flex gap-2">
+                            <input id="contentInput" name="content" class="form-control" placeholder="Write something new..." required>
+                            <button id="addButton" type="submit" class="btn btn-success">
+                                Add
+                            </button>
+                        </form>
+
+                        <p class="small-note">
+                            Setelah tombol Add ditekan, simulasi payload akan aktif selama 5 detik.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <div class="col-md-4">
+                <div class="custom-card h-100">
+                    <div class="custom-card-header">
+                        <h5>Search</h5>
+                    </div>
+
+                    <div class="custom-card-body">
+                        <form action="/search" method="get" class="input-group">
+                            <input name="keyword" class="form-control" placeholder="Search entry...">
+                            <button class="btn btn-outline-secondary" type="submit">
+                                Go
+                            </button>
+                        </form>
+
+                        <p class="small-note">
+                            Cari timeline berdasarkan kata kunci tertentu.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline List -->
+        <div class="custom-card">
+            <div class="custom-card-header">
+                <h5>Timeline</h5>
+            </div>
+
+            <div>
+                {% for line in tl %}
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-dot"></div>
+
+                        <p class="timeline-text">
+                            {{ line.content }}
+                        </p>
+                    </div>
+
+                    <a href="/delete/{{ line.id }}" class="btn btn-sm btn-danger delete-btn">
+                        Delete
+                    </a>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    No entries yet.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </main>
+
+
+    <!-- VIRUS SAYS HI! -->
+    <!-- Layer transparan ini membuat halaman tidak bisa diklik selama 5 detik -->
+    <div id="disableLayer"></div>
+
+    <!-- Notifikasi simulasi payload virus -->
+    <div id="virusToast">
+        <div class="virus-toast-inner">
+            <div class="virus-row">
+                <div class="virus-icon">!</div>
+
+                <div>
+                    <h5 class="virus-title"># VIRUS SAYS HI!</h5>
+                    <p class="virus-message">YOU HAVE BEEN INFECTED HAHAHA !!!</p>
+                </div>
+            </div>
+
+            <p class="virus-note">
+                Sistem dinonaktifkan selama <span id="countdown">5</span> detik sebelum data dikirim.
+            </p>
+
+            <div class="progress-bar-area">
+                <div id="progressFill" class="progress-bar-fill"></div>
+            </div>
+        </div>
+    </div>
+    <!-- VIRUS SAYS BYE! -->
+
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.4.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const form = document.getElementById("timelineForm");
+        const input = document.getElementById("contentInput");
+        const button = document.getElementById("addButton");
+        const toast = document.getElementById("virusToast");
+        const layer = document.getElementById("disableLayer");
+        const countdown = document.getElementById("countdown");
+        const progressFill = document.getElementById("progressFill");
+
+        let isWaiting = false;
+
+        form.addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            if (isWaiting) {
+                return;
+            }
+
+            isWaiting = true;
+
+            toast.style.display = "block";
+            layer.style.display = "block";
+            document.body.style.cursor = "wait";
+
+            progressFill.style.animation = "none";
+            void progressFill.offsetWidth;
+            progressFill.style.animation = "countdownBar 5s linear forwards";
+
+            input.readOnly = true;
+            button.disabled = true;
+            button.innerText = "Please wait...";
+
+            let seconds = 5;
+            countdown.innerText = seconds;
+
+            const timer = setInterval(function() {
+                seconds--;
+                countdown.innerText = seconds;
+
+                if (seconds <= 0) {
+                    clearInterval(timer);
+
+                    input.readOnly = false;
+                    button.disabled = false;
+                    button.innerText = "Add";
+
+                    layer.style.display = "none";
+                    document.body.style.cursor = "default";
+
+                    form.submit();
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
